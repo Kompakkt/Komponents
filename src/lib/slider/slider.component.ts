@@ -9,6 +9,7 @@ import {
   model,
   OnInit,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
@@ -53,7 +54,7 @@ export class SliderComponent implements FormValueControl<number>, AfterViewInit,
   railRef = viewChild.required<ElementRef<HTMLElement>>('rail');
   handleRef = viewChild.required<ElementRef<HTMLElement>>('handle');
 
-  isDragging = false;
+  isDragging = signal(false);
 
   handlePosition = computed(() => {
     return (
@@ -73,13 +74,13 @@ export class SliderComponent implements FormValueControl<number>, AfterViewInit,
     const handle = this.handleRef().nativeElement;
 
     const onMouseDown = (e: MouseEvent) => {
-      if (e.target === handle) this.isDragging = true;
+      if (e.target === handle) this.isDragging.set(true);
     };
     const onMouseUp = () => {
-      this.isDragging = false;
+      this.isDragging.set(false);
     };
     const onMouseMove = (e: MouseEvent) => {
-      if (this.isDragging) this.#updateValue(e);
+      if (this.isDragging()) this.#updateValue(e);
     };
     const onRailClick = (e: MouseEvent) => this.#updateValue(e);
 
